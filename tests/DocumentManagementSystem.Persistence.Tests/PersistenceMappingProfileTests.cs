@@ -39,6 +39,7 @@ public sealed class PersistenceMappingProfileTests : IDisposable
             FileSize = 8,
             Title = "Invoice",
             Description = "October invoice",
+            AiSummary = "Invoice for October",
             Status = status,
             CreatedAt = new DateTimeOffset(2026, 10, 1, 12, 0, 0, TimeSpan.Zero),
             UpdatedAt = new DateTimeOffset(2026, 10, 2, 12, 0, 0, TimeSpan.Zero)
@@ -55,6 +56,8 @@ public sealed class PersistenceMappingProfileTests : IDisposable
         Assert.Equal(document.FileSize, result.FileSize);
         Assert.Equal(document.Title, result.Title);
         Assert.Equal(document.Description, result.Description);
+        Assert.Equal(document.AiSummary, entity.AiSummary);
+        Assert.Equal(document.AiSummary, result.AiSummary);
         Assert.Equal(document.Status, result.Status);
         Assert.Equal(document.CreatedAt, result.CreatedAt);
         Assert.Equal(document.UpdatedAt, result.UpdatedAt);

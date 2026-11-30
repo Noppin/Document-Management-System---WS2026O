@@ -16,5 +16,6 @@ public sealed class MinioMigrationSchemaTests
         var sql = database.GetService<IMigrator>().GenerateScript();
         Assert.Contains("ALTER TABLE documents ALTER COLUMN \"Content\" DROP NOT NULL", sql);
         Assert.DoesNotContain("DROP COLUMN", sql);
+        Assert.Contains("ADD \"AiSummary\" text", sql);
     }
 }
