@@ -89,6 +89,7 @@ services:
       ASPNETCORE_URLS: http://+:8080
       ConnectionStrings__DocumentManagementDb: Host=postgres;Port=5432;Database=document_management;Username=postgres;Password=postgres
       Keycloak__Authority: http://keycloak:8080/realms/dms
+      SummaryService__Token: ${SUMMARY_SERVICE_TOKEN:-}
       Minio__Endpoint: minio:9000
       Minio__AccessKey: dms
       Minio__SecretKey: dmsminio123

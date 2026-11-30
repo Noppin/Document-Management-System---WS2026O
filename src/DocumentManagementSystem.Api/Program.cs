@@ -99,6 +99,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 		options.Audience = builder.Configuration["Keycloak:Audience"];
 		options.RequireHttpsMetadata = false;
 	});
+builder.Services.AddAuthentication().AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions,
+    DocumentManagementSystem.Api.Authentication.SummaryServiceAuthenticationHandler>(
+    DocumentManagementSystem.Api.Authentication.SummaryServiceAuthenticationHandler.SchemeName, _ => { });
 builder.Services.AddAuthorization();
 
 var app = builder.Build();

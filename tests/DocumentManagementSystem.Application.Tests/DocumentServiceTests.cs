@@ -19,6 +19,19 @@ public sealed class DocumentServiceTests
     private readonly InMemoryTestDatabase _database = new();
 
     [Fact]
+    public async Task StoreAiSummary_UpdatesExistingDocumentWithoutDuplicates()
+    {
+        var service = CreateService();
+        var document = await service.UploadAsync(CreateUploadRequest("invoice.pdf"));
+        Assert.True(service.StoreAiSummary(document.Id, " summary "));
+        Assert.True(service.StoreAiSummary(document.Id, "summary"));
+        Assert.False(service.StoreAiSummary(Guid.NewGuid(), "summary"));
+        Assert.Throws<ArgumentException>(() => service.StoreAiSummary(document.Id, " "));
+        using var context = _database.CreateContext();
+        Assert.Equal("summary", Assert.Single(context.Documents).AiSummary);
+    }
+
+    [Fact]
     public async Task UploadAsync_ValidPdf_StoresDocumentAndReturnsResponse()
     {
         var service = CreateService();

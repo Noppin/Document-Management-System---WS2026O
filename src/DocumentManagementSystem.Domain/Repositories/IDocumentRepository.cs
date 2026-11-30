@@ -8,4 +8,5 @@ public interface IDocumentRepository
     IReadOnlyList<Document> GetAll();
     Document? GetById(Guid id);
     bool Delete(Guid id);
+    bool StoreAiSummary(Guid id, string summary);
 }
