@@ -21,6 +21,10 @@ describe('mobile API client', () => {
     expect(await api.document('one/two')).toEqual({ id: 'one' });
     expect(fetcher.mock.calls[0][0]).toBe('http://server/api/documents/one%2Ftwo');
   });
+  it('preserves the AI summary returned by the document endpoint', async () => {
+    const { api } = setup(new Response(JSON.stringify({ id: 'one', aiSummary: 'A project overview.' })));
+    expect(await api.document('one')).toMatchObject({ id: 'one', aiSummary: 'A project overview.' });
+  });
   it('clears the session on unauthorized responses', async () => {
     const { api, clear } = setup(new Response(null, { status: 401 }));
     await expect(api.documents()).rejects.toMatchObject({ status: 401 });

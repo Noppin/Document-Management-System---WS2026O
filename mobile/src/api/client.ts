@@ -11,6 +11,7 @@ export type DocumentDto = {
   contentType: string;
   fileSize: number;
   createdAt: string;
+  aiSummary?: string | null;
 };
 
 export type ApiFetch = (url: string, init?: RequestInit) => Promise<Response>;

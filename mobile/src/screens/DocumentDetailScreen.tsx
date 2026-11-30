@@ -5,6 +5,7 @@ import { useApi } from '../api/useApi';
 import { RootStackParams } from '../navigation';
 import { Action, Failure, Loading, styles } from '../ui';
 import { useRemote } from './useRemote';
+import { AiSummaryCard } from './AiSummaryCard';
 
 export function DocumentDetailScreen({ route }: NativeStackScreenProps<RootStackParams, 'DocumentDetail'>) {
   const api = useApi();
@@ -23,6 +24,7 @@ export function DocumentDetailScreen({ route }: NativeStackScreenProps<RootStack
       <Text style={styles.body}>Uploaded: {new Date(data.createdAt).toLocaleString()}</Text>
       <Text selectable style={styles.body}>ID: {data.id}</Text>
     </View>
+    <AiSummaryCard summary={data.aiSummary} />
     <Action title="Refresh document" onPress={reload} />
   </ScrollView>;
 }

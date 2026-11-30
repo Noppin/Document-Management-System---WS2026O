@@ -3,7 +3,8 @@
 React Native / Expo SDK 58 application for Android and iOS. This ticket covers
 the mobile foundation: browser-based Keycloak login/logout, secure session
 storage and renewal, document list/detail screens, navigation and REST access.
-Upload/delete and AI summary UI are deliberately left to **DMS-80**. Final
+**DMS-80** adds the minimal AI-summary display described below; mobile upload,
+download, deletion, Collections and search are outside this scope. Final
 cross-service end-to-end testing belongs to **DMS-81**.
 
 ## Prerequisites
@@ -153,6 +154,22 @@ iOS's `NSAllowsArbitraryLoads` setting. Configure appropriate production
 Keycloak redirect URIs; do not ship the development realm/passwords.
 
 ## Verification
+
+### AI summaries (DMS-80)
+
+Open a document to see its `aiSummary` from the existing document API. If it is
+missing, null or blank, the card displays a clear unavailable hint. **Refresh
+document** reloads both metadata and the summary after background processing.
+No additional endpoint, dependency or GenAI processing is added to the app.
+The summary-card tests inspect its stateless JSX output with native primitives
+mocked; the API test verifies that the field is preserved.
+
+DMS-80 verification (2026-11-30): TypeScript and all 32 tests passed. On the
+Pixel 8 emulator, the missing-summary hint, document refresh and back navigation
+were verified against the running API. That local API still predates DMS-75 and
+omits `aiSummary`; use the current `dev` backend to receive actual summaries.
+Available-summary rendering is covered by the automated card/API tests; a live
+Gemini-to-mobile end-to-end run is not claimed here and belongs to DMS-81.
 
 ```sh
 npm run typecheck
