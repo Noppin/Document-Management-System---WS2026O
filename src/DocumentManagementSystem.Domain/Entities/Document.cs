@@ -8,6 +8,7 @@ public sealed class Document
     public long FileSize { get; init; }
     public string? Title { get; init; }
     public string? Description { get; init; }
+    public string? AiSummary { get; init; }
     public DocumentStatus Status { get; init; }
     public DateTimeOffset CreatedAt { get; init; } = DateTimeOffset.UtcNow;
     public DateTimeOffset UpdatedAt { get; init; } = DateTimeOffset.UtcNow;

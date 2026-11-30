@@ -40,6 +40,24 @@ public sealed class DocumentRepository(
         return entity is null ? null : mapper.Map<Document>(entity);
     }
 
+    public bool StoreAiSummary(Guid id, string summary)
+    {
+        var entity = dbContext.Documents.Find(id);
+        if (entity is null) return false;
+        if (entity.AiSummary == summary) return true;
+        entity.AiSummary = summary;
+        try
+        {
+            dbContext.SaveChanges();
+            return true;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            dbContext.Entry(entity).State = EntityState.Detached;
+            return false;
+        }
+    }
+
     public bool Delete(Guid id)
     {
         var document = dbContext.Documents.Find(id);

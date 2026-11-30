@@ -22,6 +22,7 @@ public sealed class DocumentManagementDbContext(DbContextOptions<DocumentManagem
             entity.Property(document => document.Content).IsRequired(false);
             entity.Property(document => document.Title).HasMaxLength(200);
             entity.Property(document => document.Description).HasMaxLength(1000);
+            entity.Property(document => document.AiSummary).HasColumnType("text").IsRequired(false);
             entity.Property(document => document.Status).IsRequired();
             entity.Property(document => document.CreatedAt).IsRequired();
             entity.Property(document => document.UpdatedAt)

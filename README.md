@@ -11,6 +11,13 @@ Sprint-4 hardening, migration precautions and isolated integration-test commands
 Tickets and task tracking are managed in Jira:
 <https://nipponlama.atlassian.net/jira/software/projects/DMS/boards/1>
 
+## Smartphone application (DMS-79)
+
+The React Native / Expo app lives in [`mobile/`](mobile/README.md). It provides
+Keycloak sign-in, authenticated document browsing and native stack navigation.
+See the mobile README for Android emulator/phone setup, the opt-in Compose
+configuration, tests and the AI-assisted implementation record.
+
 ## Requirements
 
 - .NET 10 SDK
@@ -345,3 +352,127 @@ The same required flow can be checked through the UI:
 2. Upload `HelloWorld.pdf`.
 3. Search for `Hello` in the dashboard full-text search.
 4. `HelloWorld.pdf` must appear as a search result.
+
+## Sprint 5: GenAI summaries and smartphone app
+
+Sprint 5 adds a GenAI worker that consumes OCR-completed events, asks Google
+Gemini for a summary and stores it through the REST API. The summary is shown in
+the web UI and in the Expo smartphone app from DMS-79/DMS-80.
+
+Flow: `upload → MinIO → OCR → RabbitMQ (document.ocr.completed) → genai-worker →
+Gemini → PUT /documents/{id}/summary → PostgreSQL → web/mobile UI`.
+
+### Services
+
+| Service | Responsibility |
+| --- | --- |
+| `genai-worker` | Consumes OCR results, calls Gemini, persists the summary |
+| `api` | Validates the service token and stores the summary in PostgreSQL |
+| `mobile` | Displays `aiSummary` in the document detail view (not a Compose service) |
+
+### Configure the Gemini API key and service token
+
+Both values live in `.env` at the repository root. The file is ignored by Git.
+
+```bash
+cp .env.example .env
+```
+
+Then set:
+
+```dotenv
+GEMINI_API_KEY=<your Google AI Studio API key>
+GEMINI_MODEL=gemini-2.5-flash
+SUMMARY_SERVICE_TOKEN=<a long random value you generate>
+```
+
+Generate the service token locally, for example:
+
+```bash
+openssl rand -hex 32
+```
+
+Notes:
+
+- `SUMMARY_SERVICE_TOKEN` authenticates the worker against the
+  `PUT /documents/{id}/summary` endpoint. The API reads it as
+  `SummaryService__Token`, the worker as `GenAi__ServiceToken`; both come from the
+  same `.env` value and **must match**. The smoke test checks this.
+- `GEMINI_MODEL` is optional and defaults to `gemini-2.5-flash`.
+- Never commit `.env`, the API key or the service token. `.env.example` only
+  contains empty placeholders.
+- Changing `.env` requires recreating the containers:
+  `docker compose up -d` (no rebuild needed for environment-only changes).
+
+### Without a key
+
+If `GEMINI_API_KEY` or the service token is empty, `genai-worker` does **not**
+crash. It logs
+`GenAI credentials missing; processing disabled until configured and restarted`
+and idles. Upload, OCR, indexing and search keep working; only summaries stay
+empty. The mobile app then shows
+`No AI summary available yet. Try refreshing after processing.`
+
+### Start and verify
+
+```bash
+docker compose build
+docker compose up -d
+docker compose ps
+./scripts/sprint5-smoke-test.sh
+```
+
+On Windows (Git Bash) with CRLF line endings, run
+`bash -o igncr scripts/sprint5-smoke-test.sh` instead.
+
+The script:
+
+1. verifies the API key and service token are configured (without printing them),
+2. verifies all Sprint-5 containers are running,
+3. authenticates with Keycloak (`alice` / `password`),
+4. uploads `http/HelloWorld.pdf` through the REST API,
+5. waits for `GET /api/documents/{id}` to return a non-empty `aiSummary`,
+6. reads `documents."AiSummary"` directly from PostgreSQL,
+7. checks the `genai-worker` logs for the document ID,
+8. fails if the API key appears in the worker logs.
+
+Use `WAIT_SECONDS=300` for a slower Gemini response.
+
+### Smartphone app
+
+The mobile client is documented in [`mobile/README.md`](mobile/README.md). To
+verify the Sprint-5 MUST-HAVE on a device/emulator:
+
+1. Start the app against the same API (`cd mobile && npm.cmd run android`).
+2. Sign in as `alice` / `password`.
+3. Open the uploaded document; the AI summary appears under **AI summary**.
+4. Press **Refresh document** if processing was still running when the list loaded.
+
+Android builds must run from Windows (Android SDK/JDK 17), not from WSL.
+
+### Failure handling and logging
+
+| Situation | Behaviour |
+| --- | --- |
+| Empty/missing API key | Worker logs a warning and pauses processing; no crash |
+| Gemini HTTP error, timeout or rate limit | Retried through the bounded retry policy, then dead-lettered |
+| Invalid summary payload | Rejected permanently (NACK without requeue) |
+| Summary API rejects the token | Treated as a permanent failure and logged |
+| Successful processing | `Summary persisted for document <id>`, then ACK |
+
+The worker never logs the API key or the document text.
+
+### Manual API check
+
+```bash
+TOKEN=$(curl -s -X POST \
+  -d "grant_type=password&client_id=frontend&username=alice&password=password" \
+  http://localhost:8180/realms/dms/protocol/openid-connect/token | \
+  sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p')
+
+curl -s -H "Authorization: Bearer $TOKEN" \
+  http://localhost/api/documents/<document-id>
+```
+
+`aiSummary` is `null` until the GenAI worker has finished, then contains the
+generated paragraph.

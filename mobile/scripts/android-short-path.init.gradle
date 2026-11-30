@@ -1,0 +1,10 @@
+// Keep generated C++ object names below Ninja's Windows MAX_PATH limit.
+gradle.beforeProject { project ->
+    ['com.android.application', 'com.android.library'].each { pluginId ->
+        project.pluginManager.withPlugin(pluginId) {
+            project.extensions.configure('android') { android ->
+                android.defaultConfig.externalNativeBuild.cmake.arguments.add('-DCMAKE_OBJECT_PATH_MAX=240')
+            }
+        }
+    }
+}

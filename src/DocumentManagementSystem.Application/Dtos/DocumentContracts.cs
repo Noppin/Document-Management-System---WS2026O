@@ -13,7 +13,10 @@ public sealed record DocumentResponse(
     string ContentType,
     long FileSize,
     DocumentResponseStatus Status,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt)
+{
+    public string? AiSummary { get; init; }
+}
 
 public sealed record DocumentDownloadResponse(
     byte[] Content,

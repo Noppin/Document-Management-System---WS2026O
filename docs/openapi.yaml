@@ -208,6 +208,7 @@ components:
         contentType: { type: string, example: application/pdf }
         fileSize: { type: integer, format: int64 }
         createdAt: { type: string, format: date-time }
+        aiSummary: { type: string, nullable: true }
     CreateCollectionRequest:
       type: object
       required: [name]

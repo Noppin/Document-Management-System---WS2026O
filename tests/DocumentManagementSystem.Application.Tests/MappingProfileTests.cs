@@ -44,6 +44,8 @@ public sealed class MappingProfileTests : IDisposable
         Assert.Equal(document.FileSize, response.FileSize);
         Assert.Equal(document.CreatedAt, response.CreatedAt);
         Assert.Equal(expectedStatus, response.Status);
+        Assert.Null(response.AiSummary);
+        Assert.Equal("summary", _mapper.Map<DocumentResponse>(new Document { FileName = "test.pdf", ContentType = "application/pdf", AiSummary = "summary" }).AiSummary);
     }
 
     [Fact]

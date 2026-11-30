@@ -89,6 +89,7 @@ services:
       ASPNETCORE_URLS: http://+:8080
       ConnectionStrings__DocumentManagementDb: Host=postgres;Port=5432;Database=document_management;Username=postgres;Password=postgres
       Keycloak__Authority: http://keycloak:8080/realms/dms
+      SummaryService__Token: ${SUMMARY_SERVICE_TOKEN:-}
       Minio__Endpoint: minio:9000
       Minio__AccessKey: dms
       Minio__SecretKey: dmsminio123
@@ -173,6 +174,26 @@ services:
         condition: service_healthy
       elasticsearch:
         condition: service_healthy
+    restart: unless-stopped
+
+  genai-worker:
+    build:
+      context: .
+      dockerfile: src/DocumentManagementSystem.GenAiWorker/Dockerfile
+    environment:
+      RabbitMq__HostName: rabbitmq
+      RabbitMq__Port: 5672
+      RabbitMq__UserName: dms
+      RabbitMq__Password: dms
+      GenAi__ApiKey: ${GEMINI_API_KEY:-}
+      GenAi__Model: ${GEMINI_MODEL:-gemini-2.5-flash}
+      GenAi__ServiceToken: ${SUMMARY_SERVICE_TOKEN:-}
+      GenAi__ApiBaseUrl: http://api:8080/
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      api:
+        condition: service_started
     restart: unless-stopped
 
   frontend:
