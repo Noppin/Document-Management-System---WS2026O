@@ -1,0 +1,10 @@
+# Explicit opt-in: do not change the default localhost web environment.
+# DMS_MOBILE_KEYCLOAK_URL must match EXPO_PUBLIC_KEYCLOAK_URL on the device.
+services:
+  minio:
+    # Keep an older sprint's MinIO console on port 9001 untouched.
+    ports: !override
+      - "127.0.0.1:${DMS_MOBILE_MINIO_CONSOLE_PORT:-9002}:9001"
+  keycloak:
+    environment:
+      KC_HOSTNAME: ${DMS_MOBILE_KEYCLOAK_URL:-http://10.0.2.2:8180}
