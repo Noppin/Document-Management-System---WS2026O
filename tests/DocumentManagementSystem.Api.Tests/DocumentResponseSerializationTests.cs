@@ -20,8 +20,10 @@ public sealed class DocumentResponseSerializationTests
         using var parsed = JsonDocument.Parse(json);
         var root = parsed.RootElement;
 
-        Assert.Equal(new[] { "contentType", "createdAt", "fileName", "fileSize", "id", "status" },
+        Assert.Equal(new[] { "aiSummary", "contentType", "createdAt", "fileName", "fileSize", "id", "status" },
             root.EnumerateObject().Select(property => property.Name).OrderBy(name => name));
+        Assert.Equal(JsonValueKind.Null, root.GetProperty("aiSummary").ValueKind);
+        Assert.Equal("summary", JsonSerializer.SerializeToElement(response with { AiSummary = "summary" }, new JsonSerializerOptions(JsonSerializerDefaults.Web)).GetProperty("aiSummary").GetString());
         Assert.Equal(response.Id, root.GetProperty("id").GetGuid());
         Assert.Equal(response.FileName, root.GetProperty("fileName").GetString());
         Assert.Equal(response.ContentType, root.GetProperty("contentType").GetString());
