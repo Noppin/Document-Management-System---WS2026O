@@ -106,7 +106,7 @@ public sealed class RabbitMqOcrResultQueuePublisher(
                 publisherConfirmationTrackingEnabled: true),
             cancellationToken);
 
-        await RabbitMqTopology.DeclareProducerTopologyAsync(
+        await RabbitMqTopology.DeclareGenAiConsumerTopologyAsync(
             _channel,
             _options,
             cancellationToken);

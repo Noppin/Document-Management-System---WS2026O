@@ -176,6 +176,26 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  genai-worker:
+    build:
+      context: .
+      dockerfile: src/DocumentManagementSystem.GenAiWorker/Dockerfile
+    environment:
+      RabbitMq__HostName: rabbitmq
+      RabbitMq__Port: 5672
+      RabbitMq__UserName: dms
+      RabbitMq__Password: dms
+      GenAi__ApiKey: ${GEMINI_API_KEY:-}
+      GenAi__Model: ${GEMINI_MODEL:-gemini-2.5-flash}
+      GenAi__ServiceToken: ${SUMMARY_SERVICE_TOKEN:-}
+      GenAi__ApiBaseUrl: http://api:8080/
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      api:
+        condition: service_started
+    restart: unless-stopped
+
   frontend:
     build:
       context: ./frontend
