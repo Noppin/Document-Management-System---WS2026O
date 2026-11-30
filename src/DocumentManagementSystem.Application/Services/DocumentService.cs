@@ -110,6 +110,15 @@ public sealed class DocumentService(
         return document is null ? null : mapper.Map<DocumentResponse>(document);
     }
 
+    public bool StoreAiSummary(Guid id, string? summary)
+    {
+        if (id == Guid.Empty || string.IsNullOrWhiteSpace(summary) || summary.Length > 16000)
+            throw new ArgumentException("A document ID and a non-empty summary of at most 16000 characters are required.");
+        var stored = documents.StoreAiSummary(id, summary.Trim());
+        logger.LogInformation("AI summary persistence for document {DocumentId}: {Stored}", id, stored);
+        return stored;
+    }
+
     public async Task<DocumentDownloadResponse?> GetDownloadAsync(
         Guid id,
         CancellationToken cancellationToken = default)
