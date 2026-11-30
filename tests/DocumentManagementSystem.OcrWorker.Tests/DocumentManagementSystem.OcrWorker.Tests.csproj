@@ -19,6 +19,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\DocumentManagementSystem.OcrWorker\DocumentManagementSystem.OcrWorker.csproj" />
     <ProjectReference Include="..\..\src\DocumentManagementSystem.IndexingWorker\DocumentManagementSystem.IndexingWorker.csproj" />
+    <ProjectReference Include="..\..\src\DocumentManagementSystem.GenAiWorker\DocumentManagementSystem.GenAiWorker.csproj" />
   </ItemGroup>
 
   <ItemGroup>
