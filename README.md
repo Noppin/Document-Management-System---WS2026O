@@ -11,6 +11,13 @@ Sprint-4 hardening, migration precautions and isolated integration-test commands
 Tickets and task tracking are managed in Jira:
 <https://nipponlama.atlassian.net/jira/software/projects/DMS/boards/1>
 
+## Smartphone application (DMS-79)
+
+The React Native / Expo app lives in [`mobile/`](mobile/README.md). It provides
+Keycloak sign-in, authenticated document browsing and native stack navigation.
+See the mobile README for Android emulator/phone setup, the opt-in Compose
+configuration, tests and the AI-assisted implementation record.
+
 ## Requirements
 
 - .NET 10 SDK
