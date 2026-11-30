@@ -20,6 +20,25 @@ public static class RabbitMqTopology
             cancellationToken: cancellationToken);
     }
 
+    public static async Task DeclareGenAiConsumerTopologyAsync(
+        IChannel channel, RabbitMqOptions options, CancellationToken cancellationToken = default)
+    {
+        await DeclareProducerTopologyAsync(channel, options, cancellationToken);
+        await channel.ExchangeDeclareAsync(options.GenAiDeadLetterExchangeName, ExchangeType.Fanout,
+            durable: true, autoDelete: false, cancellationToken: cancellationToken);
+        await channel.QueueDeclareAsync(options.GenAiDeadLetterQueueName, durable: true, exclusive: false,
+            autoDelete: false, cancellationToken: cancellationToken);
+        await channel.QueueBindAsync(options.GenAiDeadLetterQueueName, options.GenAiDeadLetterExchangeName,
+            string.Empty, cancellationToken: cancellationToken);
+        await channel.QueueDeclareAsync(options.GenAiQueueName, durable: true, exclusive: false,
+            autoDelete: false, arguments: new Dictionary<string, object?>
+            {
+                [DeadLetterExchangeArgument] = options.GenAiDeadLetterExchangeName
+            }, cancellationToken: cancellationToken);
+        await channel.QueueBindAsync(options.GenAiQueueName, options.ExchangeName, options.IndexRoutingKey,
+            cancellationToken: cancellationToken);
+    }
+
     public static async Task DeclareIndexingConsumerTopologyAsync(
         IChannel channel,
         RabbitMqOptions options,
