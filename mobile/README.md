@@ -23,12 +23,15 @@ service is required for a local Android build.
 
 From `mobile/`:
 
-```sh
-npm ci
-cp .env.example .env
+```powershell
+npm.cmd ci
+Copy-Item .env.example .env
 ```
 
-PowerShell alternative to `cp`: `Copy-Item .env.example .env`.
+Use `npm.cmd`, not `npm`: on a default Windows setup the execution policy
+blocks `npm.ps1`. To use plain `npm`, run
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once. In Git Bash or WSL
+use `npm ci` and `cp .env.example .env`.
 
 | Target | API URL | Keycloak URL |
 | --- | --- | --- |
@@ -116,37 +119,37 @@ public Internet.
 
 Start an Android emulator in Android Studio first. From `mobile/`:
 
-```sh
-npm run android
+```powershell
+npm.cmd run android
 ```
 
 This generates the ignored native `android/` directory, installs the development
 build on the emulator/device and starts Metro. To resume development with the
 installed build later:
 
-On Windows, `npm run android` also detects the default Android SDK directory.
+On Windows, `npm.cmd run android` also detects the default Android SDK directory.
 For deeply nested checkouts, it synchronizes a dedicated native build cache at
-`C:\dms-mobile-build` (on the checkout's drive) to avoid CMake/Ninja path-length failures
+`C:\dms-build-<hash>` (on the checkout's drive, one per checkout) to avoid CMake/Ninja path-length failures
 (`build.ninja still dirty after 100 tries`). Gradle resolves SUBST/junction paths
 back to the long path, so a physical build cache is necessary. Only this marked
 cache directory is mirrored; original files stay untouched. Metro serves the
 original checkout, so live editing still works. The helper builds a debug APK
 for x86_64 emulators and arm64 phones. Source/native configuration changes are
-synchronized on the next `npm run android`.
+synchronized on the next `npm.cmd run android`.
 The helper also limits generated C++ object paths through a Gradle init script.
 If the drive root is not writable, set `DMS_ANDROID_BUILD_DIR` to another **very
 short**, writable path before starting. Never point it at an existing work folder:
 the helper only accepts its own marker-protected build cache.
 
-```sh
-npm start
+```powershell
+npm.cmd start
 ```
 
 For a USB-connected phone, `adb devices` should show an authorized device;
 select that target with `npx expo run:android --device`. For iOS on macOS use
 `npm run ios`. When changing `.env`, restart Metro with
 `npx expo start --dev-client --clear`. Native scheme/plugin changes require
-rebuilding with `npm run android`/`npm run ios`.
+rebuilding with `npm.cmd run android` or `npm run ios`.
 
 The native config permits **HTTP for local development**. For a production
 build, use HTTPS endpoints, remove Android's `usesCleartextTraffic` override and
@@ -171,12 +174,12 @@ omits `aiSummary`; use the current `dev` backend to receive actual summaries.
 Available-summary rendering is covered by the automated card/API tests; a live
 Gemini-to-mobile end-to-end run is not claimed here and belongs to DMS-81.
 
-```sh
-npm run typecheck
-npm test
+```powershell
+npm.cmd run typecheck
+npm.cmd test
 npx expo install --check
 npx expo-doctor
-npm run export:android
+npm.cmd run export:android
 ```
 
 The export checks Metro bundling, not installation on an actual device. Unit

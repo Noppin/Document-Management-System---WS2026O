@@ -225,6 +225,10 @@ npm run build   # type-check and production build into dist
 npm test        # run the test suite once
 ```
 
+On Windows PowerShell use `npm.cmd` instead of `npm` (the default execution
+policy blocks `npm.ps1`), or allow local scripts once with
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+
 ## Run the API locally (Swagger)
 
 ```powershell
