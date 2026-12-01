@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync, spawn } = require('node:child_process');
+const { createHash } = require('node:crypto');
 
 const root = path.resolve(__dirname, '..');
 const env = { ...process.env };
@@ -29,7 +30,8 @@ if (process.platform === 'win32') {
         return;
       }
     }
-    const cache = path.resolve(env.DMS_ANDROID_BUILD_DIR || path.join(path.parse(root).root, 'dms-mobile-build'));
+    const cacheKey = createHash('sha1').update(root.toLowerCase()).digest('hex').slice(0, 8);
+    const cache = path.resolve(env.DMS_ANDROID_BUILD_DIR || path.join(path.parse(root).root, `dms-build-${cacheKey}`));
     const contains = (parent, child) => {
       const relative = path.relative(parent, child);
       return relative === '' || (relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative));
@@ -40,7 +42,8 @@ if (process.platform === 'win32') {
     const markerName = '.dms-mobile-build-cache';
     const marker = path.join(cache, markerName);
     if (fs.existsSync(cache) && (!fs.existsSync(marker) || fs.readFileSync(marker, 'utf8') !== root)) {
-      throw new Error(`Not modifying an unknown build-cache directory: ${cache}`);
+      throw new Error(`Not modifying an unknown build-cache directory: ${cache}\n` +
+        'Delete that folder (it only holds throwaway build output) or set DMS_ANDROID_BUILD_DIR to another short path.');
     }
     fs.mkdirSync(cache, { recursive: true });
     fs.writeFileSync(marker, root);
